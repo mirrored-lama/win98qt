@@ -2,6 +2,22 @@
 
 A lightweight, reusable Windows 98 UI shell for **PySide6** with authentic GDI typography, DPI-aware chunky font sizing, and classic frameless chrome.
 
+## Screenshots
+
+| Controls | Inputs |
+| :---: | :---: |
+| ![Controls](docs/images/01_controls.png) | ![Inputs](docs/images/02_inputs.png) |
+| **Explorer** | **Progress** |
+| ![Explorer](docs/images/03_explorer.png) | ![Progress](docs/images/04_progress.png) |
+| **Frames** | **Dialogs** |
+| ![Frames](docs/images/05_frames.png) | ![Dialogs](docs/images/06_dialogs.png) |
+
+Run the interactive widget showcase yourself:
+
+~~~bash
+python examples/demo.py
+~~~
+
 ## Install (Local Editable)
 
 ~~~bash

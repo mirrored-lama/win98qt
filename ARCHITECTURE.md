@@ -31,7 +31,7 @@ Qt 6 locks platform/DPI/font-engine settings inside `QApplication(sys.argv)`. `w
 | **`Win98Style(QProxyStyle)` tab height pad** | Native `QWindowsStyle` tabs can clip descenders (`g`, `y`) on retro fonts. Adding `tab_extra_height` (default `3 px`) to `CT_TabBarTab` fixes this cleanly. |
 | **Frameless window + `QSizeGrip` + `fontMetrics()` sizing** | Removes modern Windows 11 rounded chrome while keeping smooth dynamic resizing via a bottom-right `QSizeGrip` in the status bar. Title bar height and hand-drawn caption buttons scale from `fontMetrics().height()` instead of rigid pixel sizes. |
 | **Hand-drawn pixel icons & Win98 dialogs (`dialogs.py`)** | Qt's `QStyle.StandardPixmap.*` and `QMessageBox`/`QDialog` expose modern Windows 11 icons and rounded window frames. `make_pixel_icon()` draws crisp 16×16/32×32 pixel art, and `Win98Dialog` + popup helpers keep modals 100% Win98. |
-| **Classic yellow tooltips** | `make_win98_palette()` sets `ToolTipBase` (`#FFFFE1`) and `ToolTipText` (`#000000`) for authentic Win98 tooltips. |
+| **Classic yellow tooltips** | `make_win98_palette()` sets `ToolTipBase` (`#FFFFE1`) and `ToolTipText` (`#000000`), and `apply_win98_theme()` explicitly calls `QToolTip.setPalette()` and `QToolTip.setFont()` so Windows dark mode doesn't override them. |
 
 ## 3. Public API Reference
 

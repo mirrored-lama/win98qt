@@ -1,4 +1,4 @@
-# Python bytecode & caches
+﻿# Python bytecode & caches
 __pycache__/
 *.py[cod]
 *$py.class
@@ -21,3 +21,4 @@ env/
 .DS_Store
 Thumbs.db
 .patcher_backups/
+screenshots/

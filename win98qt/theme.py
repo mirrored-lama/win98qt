@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QImage, QPainter, QPalette, QPixmap, QPolygon, qGray
-from PySide6.QtWidgets import QApplication, QProxyStyle, QStyle
+from PySide6.QtWidgets import QApplication, QProxyStyle, QStyle, QToolTip
 
 FONTS_DIR = Path(__file__).parent / "fonts"
 _TITLE_FONT: QFont | None = None
@@ -197,7 +197,9 @@ def apply_win98_theme(
 ) -> tuple[QFont, QFont]:
     """Apply Win98 style, palette, and DPI-aware fonts. Returns (regular_font, title_font)."""
     app.setStyle(Win98Style("Windows", tab_extra_height=tab_extra_height))
-    app.setPalette(make_win98_palette())
+    pal = make_win98_palette()
+    app.setPalette(pal)
+    QToolTip.setPalette(pal)
 
     regular_family, bold_family = load_bundled_fonts(font_file, bold_font_file)
     chosen_pt = pt if pt is not None else find_clunky_pt(regular_family, min_stem_px=min_stem_px)
@@ -206,6 +208,7 @@ def apply_win98_theme(
     regular_font.setPointSize(chosen_pt)
     regular_font.setHintingPreference(QFont.HintingPreference.PreferFullHinting)
     app.setFont(regular_font)
+    QToolTip.setFont(regular_font)
 
     if bold_family:
         title_font = QFont(bold_family)
