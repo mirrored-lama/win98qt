@@ -6,11 +6,11 @@ A lightweight, reusable Windows 98 UI shell for **PySide6** with authentic GDI t
 
 | Controls | Inputs |
 | :---: | :---: |
-| ![Controls](docs/images/01_controls.png) | ![Inputs](docs/images/02_inputs.png) |
+| ![Controls](https://raw.githubusercontent.com/mirrored-lama/win98qt/main/docs/images/01_controls.png) | ![Inputs](https://raw.githubusercontent.com/mirrored-lama/win98qt/main/docs/images/02_inputs.png) |
 | **Explorer** | **Progress** |
-| ![Explorer](docs/images/03_explorer.png) | ![Progress](docs/images/04_progress.png) |
+| ![Explorer](https://raw.githubusercontent.com/mirrored-lama/win98qt/main/docs/images/03_explorer.png) | ![Progress](https://raw.githubusercontent.com/mirrored-lama/win98qt/main/docs/images/04_progress.png) |
 | **Frames** | **Dialogs** |
-| ![Frames](docs/images/05_frames.png) | ![Dialogs](docs/images/06_dialogs.png) |
+| ![Frames](https://raw.githubusercontent.com/mirrored-lama/win98qt/main/docs/images/05_frames.png) | ![Dialogs](https://raw.githubusercontent.com/mirrored-lama/win98qt/main/docs/images/06_dialogs.png) |
 
 Run the interactive widget showcase yourself:
 
@@ -18,7 +18,16 @@ Run the interactive widget showcase yourself:
 python examples/demo.py
 ~~~
 
-## Install (Local Editable)
+## Install
+
+Clone or download this repository, then install it from its local folder:
+
+~~~bash
+git clone https://github.com/mirrored-lama/win98qt.git
+pip install path/to/win98qt
+~~~
+
+For editable (development) mode:
 
 ~~~bash
 pip install -e path/to/win98qt
@@ -47,7 +56,7 @@ if __name__ == "__main__":
     win98qt.run(MyTool)
 ~~~
 
-For internals, design decisions, and full API details (for both humans and AI assistants), see [ARCHITECTURE.md](ARCHITECTURE.md).
+For internals, design decisions, and full API details (for both humans and AI assistants), see [ARCHITECTURE.md](https://github.com/mirrored-lama/win98qt/blob/main/ARCHITECTURE.md).
 
 ## Font Credits & Licenses
 
