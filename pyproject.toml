@@ -1,0 +1,19 @@
+﻿[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "win98qt"
+version = "0.1.0"
+description = "Classic Windows 98 UI shell for PySide6"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.5"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["win98qt*"]
+
+[tool.setuptools.package-data]
+win98qt = ["fonts/*", "fonts/*/*"]
