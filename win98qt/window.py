@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Callable, Type
 
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMenuBar,
     QPushButton,
+    QScrollArea,
     QSizeGrip,
     QStyle,
     QVBoxLayout,
@@ -109,6 +110,11 @@ class Win98TitleBar(QFrame):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
+            if QApplication.platformName() == "wayland":
+                wh = self._win.windowHandle()
+                if wh and wh.startSystemMove():
+                    event.accept()
+                    return
             self._drag_pos = event.globalPosition().toPoint() - self._win.frameGeometry().topLeft()
 
     def mouseMoveEvent(self, event):
@@ -119,11 +125,23 @@ class Win98TitleBar(QFrame):
 class Win98Window(QWidget):
     """Reusable frameless Windows 98 window with bevel, title bar, menu bar, body, and resizable status bar."""
 
-    def __init__(self, title: str = "Windows 98", brand: str = "Win98 Classic", size: tuple[int, int] = (460, 440)):
+    def __init__(
+        self,
+        title: str = "Windows 98",
+        brand: str = "Win98 Classic",
+        size: tuple[int, int] = (460, 440),
+        *,
+        resizable: bool = False,
+        scrollable: bool = False,
+    ):
         super().__init__()
+        self._resizable = resizable
         self.setWindowTitle(title)
+        self.setWindowIcon(QIcon(make_pixel_icon("computer")))
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
         self.resize(*size)
+        if resizable:
+            self.setMouseTracking(True)
 
         self.outer = QVBoxLayout(self)
         self.outer.setContentsMargins(4, 4, 4, 4)
@@ -137,7 +155,21 @@ class Win98Window(QWidget):
         self.outer.addWidget(self.menu_bar)
 
         self.body = QWidget()
-        self.outer.addWidget(self.body, 1)
+        if scrollable:
+            self.scroll_area = QScrollArea()
+            self.scroll_area.setObjectName("Win98BodyScroll")
+            self.scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+            self.scroll_area.setWidgetResizable(True)
+            self.scroll_area.setStyleSheet(
+                "#Win98BodyScroll { background-color: #C0C0C0; border: none; } "
+                "#Win98BodyScroll > #qt_scrollarea_viewport, "
+                "#Win98BodyScroll > #qt_scrollarea_viewport > QWidget { background-color: #C0C0C0; }"
+            )
+            self.scroll_area.setWidget(self.body)
+            self.outer.addWidget(self.scroll_area, 1)
+        else:
+            self.scroll_area = None
+            self.outer.addWidget(self.body, 1)
 
         status_row = QHBoxLayout()
         status_row.setSpacing(3)
@@ -147,8 +179,46 @@ class Win98Window(QWidget):
             lbl.setFrameStyle(QFrame.Shape.Panel | QFrame.Shadow.Sunken)
         status_row.addWidget(self.status_lbl, 1)
         status_row.addWidget(self.brand_lbl)
-        status_row.addWidget(QSizeGrip(self))
+        if resizable:
+            status_row.addWidget(QSizeGrip(self))
         self.outer.addLayout(status_row)
+
+    def _edge_at(self, pos: QPoint) -> Qt.Edge:
+        margin = 6
+        edge = Qt.Edge(0)
+        if pos.x() >= self.width() - margin:
+            edge |= Qt.Edge.RightEdge
+        elif pos.x() <= margin:
+            edge |= Qt.Edge.LeftEdge
+        if pos.y() >= self.height() - margin:
+            edge |= Qt.Edge.BottomEdge
+        elif pos.y() <= margin:
+            edge |= Qt.Edge.TopEdge
+        return edge
+
+    def mouseMoveEvent(self, event):
+        if self._resizable:
+            edge = self._edge_at(event.position().toPoint())
+            if edge in (Qt.Edge.RightEdge | Qt.Edge.BottomEdge, Qt.Edge.LeftEdge | Qt.Edge.TopEdge):
+                self.setCursor(Qt.CursorShape.SizeFDiagCursor)
+            elif edge in (Qt.Edge.LeftEdge | Qt.Edge.BottomEdge, Qt.Edge.RightEdge | Qt.Edge.TopEdge):
+                self.setCursor(Qt.CursorShape.SizeBDiagCursor)
+            elif edge in (Qt.Edge.LeftEdge, Qt.Edge.RightEdge):
+                self.setCursor(Qt.CursorShape.SizeHorCursor)
+            elif edge in (Qt.Edge.TopEdge, Qt.Edge.BottomEdge):
+                self.setCursor(Qt.CursorShape.SizeVerCursor)
+            else:
+                self.unsetCursor()
+        super().mouseMoveEvent(event)
+
+    def mousePressEvent(self, event):
+        if self._resizable and event.button() == Qt.MouseButton.LeftButton:
+            edge = self._edge_at(event.position().toPoint())
+            if edge and self.windowHandle():
+                self.windowHandle().startSystemResize(edge)
+                event.accept()
+                return
+        super().mousePressEvent(event)
 
     def add_menu(self, name: str, items: list[tuple[str, Callable] | None]):
         """Add a top-level menu. Pass None inside items for a separator."""
@@ -177,6 +247,7 @@ def run(
     pt: int | None = None,
     min_stem_px: int = 2,
     tab_extra_height: int = 3,
+    disable_combo_wheel: bool = True,
     **window_kwargs,
 ):
     """Boot QApplication with Win98 theme + DPI-aware chunky fonts and launch window_cls."""
@@ -188,6 +259,7 @@ def run(
         pt=pt,
         min_stem_px=min_stem_px,
         tab_extra_height=tab_extra_height,
+        disable_combo_wheel=disable_combo_wheel,
     )
     win = window_cls(**window_kwargs)
     if isinstance(win, Win98Window):

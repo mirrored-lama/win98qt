@@ -1,5 +1,8 @@
+﻿import sys
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QHBoxLayout,
     QLabel,
@@ -12,6 +15,25 @@ from PySide6.QtWidgets import (
 
 from .theme import make_pixel_icon
 from .window import Win98TitleBar, draw_win98_bevel
+
+
+def _play_sound(kind: str):
+    """Play native Windows system sound (falls back to QApplication.beep on non-Windows)."""
+    if sys.platform != "win32":
+        QApplication.beep()
+        return
+    try:
+        import winsound
+
+        sound_map = {
+            "info": winsound.MB_ICONASTERISK,
+            "warning": winsound.MB_ICONEXCLAMATION,
+            "error": winsound.MB_ICONHAND,
+            "question": winsound.MB_ICONQUESTION,
+        }
+        winsound.MessageBeep(sound_map.get(kind, winsound.MB_OK))
+    except Exception:
+        pass
 
 
 class Win98Dialog(QDialog):
@@ -57,6 +79,7 @@ def _message_dialog(
     message: str,
     icon_kind: str,
     confirm_mode: bool = False,
+    sound: bool = True,
 ) -> bool:
     dlg = Win98Dialog(parent, title=title)
     lay = QVBoxLayout(dlg.body)
@@ -102,23 +125,25 @@ def _message_dialog(
 
     dlg.setMinimumWidth(280)
     dlg.adjustSize()
+    if sound:
+        _play_sound(icon_kind)
     return dlg.exec() == QDialog.DialogCode.Accepted
 
 
-def info(parent: QWidget | None, title: str, message: str) -> None:
-    _message_dialog(parent, title, message, "info", confirm_mode=False)
+def info(parent: QWidget | None, title: str, message: str, *, sound: bool = True) -> None:
+    _message_dialog(parent, title, message, "info", confirm_mode=False, sound=sound)
 
 
-def warning(parent: QWidget | None, title: str, message: str) -> None:
-    _message_dialog(parent, title, message, "warning", confirm_mode=False)
+def warning(parent: QWidget | None, title: str, message: str, *, sound: bool = True) -> None:
+    _message_dialog(parent, title, message, "warning", confirm_mode=False, sound=sound)
 
 
-def error(parent: QWidget | None, title: str, message: str) -> None:
-    _message_dialog(parent, title, message, "error", confirm_mode=False)
+def error(parent: QWidget | None, title: str, message: str, *, sound: bool = True) -> None:
+    _message_dialog(parent, title, message, "error", confirm_mode=False, sound=sound)
 
 
-def confirm(parent: QWidget | None, title: str, message: str) -> bool:
-    return _message_dialog(parent, title, message, "question", confirm_mode=True)
+def confirm(parent: QWidget | None, title: str, message: str, *, sound: bool = True) -> bool:
+    return _message_dialog(parent, title, message, "question", confirm_mode=True, sound=sound)
 
 
 def ask_text(parent: QWidget | None, title: str, prompt: str, default: str = "") -> str | None:

@@ -1,11 +1,22 @@
 ﻿from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QImage, QPainter, QPalette, QPixmap, QPolygon, qGray
-from PySide6.QtWidgets import QApplication, QProxyStyle, QStyle, QToolTip
+from PySide6.QtWidgets import QApplication, QComboBox, QProxyStyle, QStyle, QToolTip
 
 FONTS_DIR = Path(__file__).parent / "fonts"
 _TITLE_FONT: QFont | None = None
+_WHEEL_FILTER: QObject | None = None
+
+
+class _NoWheelComboFilter(QObject):
+    """Prevent accidental mouse-wheel selection changes on closed QComboBox widgets."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Wheel and isinstance(obj, QComboBox):
+            event.ignore()
+            return True
+        return super().eventFilter(obj, event)
 
 
 def make_win98_palette() -> QPalette:
@@ -194,12 +205,19 @@ def apply_win98_theme(
     pt: int | None = None,
     min_stem_px: int = 2,
     tab_extra_height: int = 3,
+    disable_combo_wheel: bool = True,
 ) -> tuple[QFont, QFont]:
     """Apply Win98 style, palette, and DPI-aware fonts. Returns (regular_font, title_font)."""
     app.setStyle(Win98Style("Windows", tab_extra_height=tab_extra_height))
     pal = make_win98_palette()
     app.setPalette(pal)
     QToolTip.setPalette(pal)
+
+    global _WHEEL_FILTER
+    if disable_combo_wheel:
+        if _WHEEL_FILTER is None:
+            _WHEEL_FILTER = _NoWheelComboFilter()
+        app.installEventFilter(_WHEEL_FILTER)
 
     regular_family, bold_family = load_bundled_fonts(font_file, bold_font_file)
     chosen_pt = pt if pt is not None else find_clunky_pt(regular_family, min_stem_px=min_stem_px)

@@ -32,26 +32,27 @@ Qt 6 locks platform/DPI/font-engine settings inside `QApplication(sys.argv)`. `w
 | **Frameless window + `QSizeGrip` + `fontMetrics()` sizing** | Removes modern Windows 11 rounded chrome while keeping smooth dynamic resizing via a bottom-right `QSizeGrip` in the status bar. Title bar height and hand-drawn caption buttons scale from `fontMetrics().height()` instead of rigid pixel sizes. |
 | **Hand-drawn pixel icons & Win98 dialogs (`dialogs.py`)** | Qt's `QStyle.StandardPixmap.*` and `QMessageBox`/`QDialog` expose modern Windows 11 icons and rounded window frames. `make_pixel_icon()` draws crisp 16×16/32×32 pixel art, and `Win98Dialog` + popup helpers keep modals 100% Win98. |
 | **Classic yellow tooltips** | `make_win98_palette()` sets `ToolTipBase` (`#FFFFE1`) and `ToolTipText` (`#000000`), and `apply_win98_theme()` explicitly calls `QToolTip.setPalette()` and `QToolTip.setFont()` so Windows dark mode doesn't override them. |
+| **Global combo-wheel lock, taskbar icon & dialog sounds** | `_NoWheelComboFilter` blocks accidental mouse-wheel changes on closed `QComboBox` widgets; `Win98Window` sets `setWindowIcon(QIcon(make_pixel_icon("computer")))`; alert popups play native `winsound.MessageBeep` chimes on Windows (`QApplication.beep()` fallback elsewhere); title-bar dragging supports Linux Wayland via `startSystemMove()`. |
 
 ## 3. Public API Reference
 
-### `win98qt.Win98Window(title="Windows 98", brand="Win98 Classic", size=(460, 440))`
+### `win98qt.Win98Window(title="Windows 98", brand="Win98 Classic", size=(460, 440), *, resizable=False, scrollable=False)`
 Base `QWidget` subclass providing:
-- `self.body`: Empty container `QWidget` — attach your app's main layout here.
+- `self.body`: Empty container `QWidget` — attach your app's main layout here (automatically wrapped in a borderless `#C0C0C0` `QScrollArea` when `scrollable=True`).
 - `self.title_bar`: Draggable `Win98TitleBar` (`#000080 -> #1084D0`).
 - `self.menu_bar`: `QMenuBar` (hidden until `add_menu()` is called).
-- `self.status_lbl` / `self.brand_lbl`: Sunken status bar panels + bottom-right `QSizeGrip`.
+- `self.status_lbl` / `self.brand_lbl`: Sunken status bar panels (+ bottom-right `QSizeGrip` and 6 px edge resizing when `resizable=True`).
 - `self.add_menu(name: str, items: list[tuple[str, Callable] | None])`: Adds a menu; `None` inserts a separator.
 - `self.set_status(text: str)`: Updates the left status bar message.
 
 ### Dialogs & Icons (`dialogs.py`, `theme.py`)
 - `win98qt.Win98Dialog(parent=None, title="Windows 98", *, resizable=False, icon_kind=None)`: Frameless modal dialog with `self.body` container and 3D outer bevel.
-- `win98qt.info(parent, title, message)` / `warning(...)` / `error(...)`: Classic Win98 alert popups.
-- `win98qt.confirm(parent, title, message) -> bool`: Yes/No confirmation popup.
+- `win98qt.info(parent, title, message, *, sound=True)` / `warning(...)` / `error(...)`: Classic Win98 alert popups with native system sounds.
+- `win98qt.confirm(parent, title, message, *, sound=True) -> bool`: Yes/No confirmation popup.
 - `win98qt.ask_text(parent, title, prompt, default="") -> str | None`: Classic text-input popup.
 - `win98qt.make_pixel_icon(kind="computer") -> QPixmap`: Hand-drawn pixel icons (`"computer"`, `"info"`, `"warning"`, `"error"`, `"question"`).
 
-### `win98qt.run(window_cls, *, font_file=None, bold_font_file=None, pt=None, min_stem_px=2, tab_extra_height=3, **window_kwargs)`
+### `win98qt.run(window_cls, *, font_file=None, bold_font_file=None, pt=None, min_stem_px=2, tab_extra_height=3, disable_combo_wheel=True, **window_kwargs)`
 Boots `QApplication`, applies the Win98 theme/fonts, and launches `window_cls(**window_kwargs)`.
 - `pt=None`: Auto-detects the smallest `pt` with `>= min_stem_px` rendered stems for the current DPI. Pass an `int` (e.g., `pt=14`) to override manually.
 - `font_file` / `bold_font_file`: Optional paths to override the bundled `.ttf`/`.otf` fonts.
