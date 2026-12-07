@@ -9,10 +9,12 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
+    QMainWindow,
     QMenuBar,
     QPushButton,
     QScrollArea,
     QSizeGrip,
+    QStatusBar,
     QStyle,
     QVBoxLayout,
     QWidget,
@@ -171,7 +173,9 @@ class Win98Window(QWidget):
             self.scroll_area = None
             self.outer.addWidget(self.body, 1)
 
-        status_row = QHBoxLayout()
+        self.status_frame = QWidget()
+        status_row = QHBoxLayout(self.status_frame)
+        status_row.setContentsMargins(0, 0, 0, 0)
         status_row.setSpacing(3)
         self.status_lbl = QLabel("Ready")
         self.brand_lbl = QLabel(brand)
@@ -181,7 +185,7 @@ class Win98Window(QWidget):
         status_row.addWidget(self.brand_lbl)
         if resizable:
             status_row.addWidget(QSizeGrip(self))
-        self.outer.addLayout(status_row)
+        self.outer.addWidget(self.status_frame)
 
     def _edge_at(self, pos: QPoint) -> Qt.Edge:
         margin = 6
@@ -237,6 +241,45 @@ class Win98Window(QWidget):
 
     def paintEvent(self, event):
         draw_win98_bevel(self)
+
+
+def wrap(
+    widget: QWidget,
+    *,
+    title: str | None = None,
+    brand: str = "Win98 Classic",
+    resizable: bool = True,
+    scrollable: bool = False,
+    show_status_bar: bool | None = None,
+) -> Win98Window:
+    """Wrap an existing QMainWindow or QWidget inside Win98Window chrome without modifying its class."""
+    win_title = title or widget.windowTitle() or "Windows 98"
+    sz = widget.size()
+    shell_size = (sz.width() + 8, sz.height() + 34) if (sz.width() > 0 and sz.height() > 0) else (460, 440)
+
+    shell = Win98Window(
+        title=win_title,
+        brand=brand,
+        size=shell_size,
+        resizable=resizable,
+        scrollable=scrollable,
+    )
+
+    has_own_status = isinstance(widget, QMainWindow) and widget.findChild(QStatusBar) is not None
+    if show_status_bar is False or (show_status_bar is None and has_own_status):
+        shell.status_frame.hide()
+
+    widget.setWindowFlags(Qt.WindowType.Widget)
+    lay = QVBoxLayout(shell.body)
+    lay.setContentsMargins(0, 0, 0, 0)
+    lay.setSpacing(0)
+    lay.addWidget(widget)
+    shell.wrapped = widget
+
+    widget.windowTitleChanged.connect(
+        lambda t: (shell.setWindowTitle(t), shell.title_bar.title_lbl.setText(t))
+    )
+    return shell
 
 
 def run(

@@ -52,6 +52,10 @@ Base `QWidget` subclass providing:
 - `win98qt.ask_text(parent, title, prompt, default="") -> str | None`: Classic text-input popup.
 - `win98qt.make_pixel_icon(kind="computer") -> QPixmap`: Hand-drawn pixel icons (`"computer"`, `"info"`, `"warning"`, `"error"`, `"question"`).
 
+### `win98qt.wrap(widget, *, title=None, brand="Win98 Classic", resizable=True, scrollable=False, show_status_bar=None) -> Win98Window`
+Wraps an existing `QMainWindow` or `QWidget` inside `Win98Window` chrome without modifying its class (syncs `windowTitleChanged` and hides the shell's status bar automatically if the wrapped `QMainWindow` already has one). Call `win98qt.apply_win98_theme(app)` before `wrap()`.
+- **Limitations:** Theme switching requires restarting the app (import only the active theme before `PySide6`); existing custom `setStyleSheet()` rules disable native `QWindowsStyle`; existing `QMessageBox`/`QFileDialog` calls stay OS-native unless switched to `win98qt` dialog helpers.
+
 ### `win98qt.run(window_cls, *, font_file=None, bold_font_file=None, pt=None, min_stem_px=2, tab_extra_height=3, disable_combo_wheel=True, **window_kwargs)`
 Boots `QApplication`, applies the Win98 theme/fonts, and launches `window_cls(**window_kwargs)`.
 - `pt=None`: Auto-detects the smallest `pt` with `>= min_stem_px` rendered stems for the current DPI. Pass an `int` (e.g., `pt=14`) to override manually.

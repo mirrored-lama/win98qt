@@ -15,7 +15,7 @@ from .theme import (
     make_win98_palette,
     measure_stem_px,
 )
-from .window import Win98TitleBar, Win98Window, draw_win98_bevel, run
+from .window import Win98TitleBar, Win98Window, draw_win98_bevel, run, wrap
 
 __all__ = [
     "Win98Dialog",
@@ -35,4 +35,5 @@ __all__ = [
     "measure_stem_px",
     "run",
     "warning",
+    "wrap",
 ]
